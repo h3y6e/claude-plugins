@@ -38,7 +38,7 @@ jobs:
           (startsWith(github.event.label.name, 'tagpr:') &&
           startsWith(github.head_ref, matrix.plugin.branch) &&
           github.event.pull_request.head.repo.full_name == github.repository)
-        uses: actions/create-github-app-token@v3.3.0
+        uses: actions/create-github-app-token@v3.4.0
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
