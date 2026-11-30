@@ -10,7 +10,7 @@
   "devDependencies": {
     "@h3y6e/json-render": "workspace:*",
     "@h3y6e/svg2png": "workspace:*",
-    "@json-render/core": "0.22.0",
+    "@json-render/core": "0.23.2",
     "tsdown": "0.23.7",
     "zod": "4.6.7"
   }
