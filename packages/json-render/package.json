@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@h3y6e/svg2png": "workspace:*",
-    "@json-render/core": "0.22.0",
+    "@json-render/core": "0.23.2",
     "get-east-asian-width": "1.7.0",
     "pele": "1.13.0",
     "zod": "4.6.7"
