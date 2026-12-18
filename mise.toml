@@ -1,6 +1,6 @@
 [tools]
 aube = "v2.11.2"
-claude = "2.1.318"
+claude = "2.1.341"
 imagemagick = "7.1.2_31"
 jactionlint = "v2.7.1"
 node = "26.13.1"
