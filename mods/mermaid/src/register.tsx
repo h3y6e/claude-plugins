@@ -40,7 +40,9 @@ export const register: Register = (on) => {
     const parts = await Promise.all(
       e.props.text
         .split(FENCE)
-        .map(async (p, i) => (i % 2 ? ((await once(diagrams, p, () => draw($, p))) ?? p) : p)),
+        .map(async (p, i) =>
+          i % 2 ? ((await once(diagrams, p, () => draw($, p)).catch(() => undefined)) ?? p) : p,
+        ),
     );
     if (parts.every((p) => typeof p === "string")) return next(e);
 
