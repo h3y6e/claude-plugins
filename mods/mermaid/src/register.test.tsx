@@ -1,6 +1,8 @@
 import type { On } from "claude-code";
 import { expect, test } from "claude-code/testing";
 
+import { place } from "./place.ts";
+
 const FLOW = "```mermaid\ngraph LR\n  A --> B\n```";
 const BROKEN = "```mermaid\nnot a diagram\n```";
 const PNG =
@@ -77,22 +79,17 @@ test("Linux のように TMPDIR が未設定だと、SVG は /tmp の下に置�
   await ui.unmount();
 });
 
-test(
-  "Windows のように TEMP だけが設定されていると、リンクはドライブ付きの file URL になる",
-  SLOW,
-  async ($, on) => {
-    // Arrange
-    engine(on, { TEMP: "C:\\Users\\me\\Temp" });
+test("Windows のように TEMP だけが設定されていると、リンクはドライブ付きの file URL になる", () => {
+  // Arrange
+  const env = { TEMP: "C:\\Users\\me\\Temp\\" };
 
-    // Act
-    const ui = await $.ui.mount(reply(FLOW));
+  // Act
+  const { path, url } = place(env, "abc");
 
-    // Assert
-    const text = (await ui.find({ type: "Text", text: /mermaid/ }))!.text;
-    expect(text).toMatch(new RegExp(`\\(file:///C:/Users/me/Temp/mermaid/${HASH}\\.svg\\)$`));
-    await ui.unmount();
-  },
-);
+  // Assert
+  expect(path).toBe("C:\\Users\\me\\Temp/mermaid/abc.svg");
+  expect(url).toBe("file:///C:/Users/me/Temp/mermaid/abc.svg");
+});
 
 test(
   "返信の mermaid ブロックがどれも pele で描けないと、返信はそのままエンジンに任される",
