@@ -2,6 +2,8 @@ import { inlineVars, toPng } from "@h3y6e/svg2png";
 import type { EngineInterface, Register } from "claude-code";
 import { render } from "pele";
 
+import { place } from "./place.ts";
+
 const FENCE = /^(```mermaid[ \t]*\n[\s\S]*?\n```)[ \t]*$/m;
 
 const once = <T,>(cache: Map<string, Promise<T>>, key: string, f: () => Promise<T>) => {
@@ -24,13 +26,14 @@ const draw = async ($: EngineInterface, block: string) => {
   } catch {
     return undefined;
   }
-  const tmp = (await $.env.get("TMPDIR")) ?? (await $.env.get("TEMP")) ?? "/tmp";
   const hash = new Uint8Array(await crypto.subtle.digest("SHA-1", new TextEncoder().encode(svg)));
-  const path = `${tmp.replace(/[\\/]+$/, "")}/mermaid/${hash.toHex()}.svg`;
+  const { path, url } = place(
+    { TMPDIR: await $.env.get("TMPDIR"), TEMP: await $.env.get("TEMP") },
+    hash.toHex(),
+  );
   await $.fs.write(path, svg);
-  const url = new URL(`file:///${path.replaceAll("\\", "/").replace(/^\/+/, "")}`);
   const [, width, height] = svg.match(/width="([\d.]+)" height="([\d.]+)"/)!.map(Number);
-  return { block, svg, width: width!, height: height!, link: `[\u{F02E9} SVG ↗](${url.href})` };
+  return { block, svg, width: width!, height: height!, link: `[\u{F02E9} SVG ↗](${url})` };
 };
 
 const diagrams = new Map<string, ReturnType<typeof draw>>();
@@ -40,7 +43,9 @@ export const register: Register = (on) => {
     const parts = await Promise.all(
       e.props.text
         .split(FENCE)
-        .map(async (p, i) => (i % 2 ? ((await once(diagrams, p, () => draw($, p))) ?? p) : p)),
+        .map(async (p, i) =>
+          i % 2 ? ((await once(diagrams, p, () => draw($, p)).catch(() => undefined)) ?? p) : p,
+        ),
     );
     if (parts.every((p) => typeof p === "string")) return next(e);
 

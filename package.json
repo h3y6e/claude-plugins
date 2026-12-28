@@ -11,10 +11,10 @@
     "typecheck": "tsc && aubr -r typecheck"
   },
   "devDependencies": {
-    "@types/node": "26.6.6",
-    "oxfmt": "0.77.0",
-    "oxlint": "1.92.0",
-    "oxlint-tsgolint": "7.0.2006",
+    "@types/node": "26.6.12",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
+    "oxlint-tsgolint": "7.1.2000",
     "typescript": "7.0.2"
   }
 }

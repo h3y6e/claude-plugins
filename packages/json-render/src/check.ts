@@ -99,15 +99,13 @@ const limits = (id: string, el: Element, hasFunctions: boolean): Issue[] => {
 };
 
 export const check = (catalog: Catalog, spec: Spec, options: { functions?: object } = {}) => {
-  const checked = catalog.validate(spec);
-  const shape = checked.success
-    ? []
-    : checked
-        .error!.issues.filter((i) => i.path[2] !== "props")
-        .map((i) => `${i.path.join(".")}: ${i.message}`);
+  // Props are checked by propIssues, which accepts omitted nullable props that catalog.validate rejects
+  const shape = (catalog.validate(spec).error?.issues ?? [])
+    .filter((i) => i.path[2] !== "props")
+    .map((i) => `${i.path.join(".")}: ${i.message}`);
   const elements = Object.entries(spec?.elements ?? {});
   const props = elements.flatMap(([id, el]) => propIssues(catalog, spec, id, el));
-  if (!checked.success) return { errors: [...shape, ...props], warnings: [] };
+  if (shape.length || props.length) return { errors: [...shape, ...props], warnings: [] };
   const found: Issue[] = [
     ...validateSpec(spec).issues.map((i) => ({
       isError: i.severity === "error",
@@ -117,7 +115,7 @@ export const check = (catalog: Catalog, spec: Spec, options: { functions?: objec
     ...elements.flatMap(([id, el]) => limits(id, el, Boolean(options.functions))),
   ];
   return {
-    errors: [...props, ...found.filter((i) => i.isError).map((i) => i.text)],
+    errors: found.filter((i) => i.isError).map((i) => i.text),
     warnings: found.filter((i) => !i.isError).map((i) => i.text),
   };
 };
